@@ -195,6 +195,21 @@ fn car(object: LispObject) -> LispObject {
 ```
 
 # Recipes
+## Lisp_Object and LispObject
+
+`Lisp_Objects` are really a 64 bit integer aka `EMACS_INT` in C and `EmacsInt`.
+`LispObject` is a Rust construct that provides methods to help interact with one.
+
+### Making an object
+
+`LispObject::from(foo)` unless it is a number. Then use `from_fixnum` or `from_natnum`.
+
+### EQ
+
+If `foo` and `bar` are both LispObjects then:
+
+`EQ(foo, bar)` -> `foo.eq(bar)`
+
 ## DEFUN
 ### Minimum args, maximum args, and intspec
 
