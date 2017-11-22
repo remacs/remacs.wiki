@@ -135,6 +135,7 @@ in place of `XSETFASTINT`.
 
 For C macros, we try to define a fairly equivalent Rust
 function. The docstring should mention the original macro name.
+Sometimes C macros become Rust macros.
 
 Since the Rust function is not a drop-in replacement, we prefer Rust
 naming conventions for the new function.
@@ -179,6 +180,18 @@ fn car(object: LispObject) -> LispObject {
         }
     }
 }
+```
+
+### Code layout
+
+```
+- remacs
+    - src                C Source
+    - rust_src           Yup, the Rust code
+        - remacs-lib     helpers for docfile extraction
+        - remacs-macros  home of the lisp_fn macro and support tools
+        - remacs-sys     the bridge between C and Rust
+        - src            the core Rust code
 ```
 
 # Recipes
