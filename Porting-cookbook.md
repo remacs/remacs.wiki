@@ -217,6 +217,15 @@ There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
 is equivalent to a i64 in Rust and a natnum is u64. In general, use a fixnum
 unless there is a reason to use a natnum.
 
+## Cons objects
+### CONSP
+
+`CONSP(obj)` -> `obj.is_cons()`
+
+### XCAR and XCDR
+
+`XCAR(obj)` -> `obj.as_cons().car()` same process for `XCDR`
+
 ## Loops
 ### CAR
 
