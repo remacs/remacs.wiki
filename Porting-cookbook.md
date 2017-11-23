@@ -275,3 +275,6 @@ for i in thing.iter_tails() {
     func(i.car(), i.cdr());
 }
 ```
+
+# Glossary
+* elt: short for element
