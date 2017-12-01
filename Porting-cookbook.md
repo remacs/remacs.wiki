@@ -226,11 +226,18 @@ If `foo` and `bar` are both LispObjects then:
 ```
 
 ## Numbers
-### Fixnum and Natnum
 
 There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
 is equivalent to a i64 in Rust and a natnum is u64. In general, use a fixnum
 unless there is a reason to use a natnum.
+
+### Fixnum
+
+`XSETINT(num)` -> `LispObject::from_fixnum(num)`
+
+### Natnum
+
+`XSETFASTINT(num)` -> `LispObject::from_natnum(num)`
 
 ## Cons objects
 ### CONSP
