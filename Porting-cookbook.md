@@ -282,11 +282,29 @@ for i in thing.iter_tails() {
     func(i.car(), i.cdr());
 }
 ```
-## Windows & Frames
+## Windows
+
+### Macros
 
 `WINDOW_LEAF_P(window)` -> `window.is_live()`
 
 `WINDOW_VALID_P(window)` -> `window.is_valid()`
+
+### Functions
+
+`decode_any_window(window)` -> `window_or_selected(window)`
+
+`decode_live_window(window)` -> `window_live_or_selected(window)`
+
+`decode_valid_window(window)` -> `window_valid_or_selected(window)`
+
+## Frames
+
+### Functions
+
+`decode_any_frame(frame)` -> `frame_or_selected(frame)`
+
+`decode_live_frame(frame)` -> `frame_live_or_selected(frame)`
 
 # Glossary
 * elt: short for element
