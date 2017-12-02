@@ -235,7 +235,7 @@ unless there is a reason to use a natnum.
 
 `XSETINT(num)` -> `LispObject::from_fixnum(num)`
 
-`CHECK_NUMBER_COERCE_MARKER(x)` -> `as_fixnum_coerce_marker_or_error(x)`
+`CHECK_NUMBER_COERCE_MARKER(x)` -> `x.as_fixnum_coerce_marker_or_error()`
 
 ### Natnum
 
