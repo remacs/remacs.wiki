@@ -248,7 +248,7 @@ unless there is a reason to use a natnum.
 
 ### XCAR and XCDR
 
-`XCAR(obj)` -> `obj.as_cons().car()` same process for `XCDR`
+`XCAR(obj)` -> `obj.as_cons().unwrap().car()` same process for `XCDR`
 
 ## Loops
 ### CAR
