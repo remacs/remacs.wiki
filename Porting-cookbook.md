@@ -284,7 +284,9 @@ for i in thing.iter_tails() {
 ```
 ## Windows & Frames
 ### WINDOW_LEAF_P
+
 `WINDOW_LEAF_P(window)` -> `window.is_live()`
+
 `WINDOW_VALID_P(window)` -> `window.is_valid()`
 
 # Glossary
