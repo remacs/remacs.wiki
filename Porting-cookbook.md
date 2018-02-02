@@ -195,12 +195,13 @@ fn car(object: LispObject) -> LispObject {
 # Recipes
 ## Lisp_Object and LispObject
 
-`Lisp_Objects` are really a 64 bit integer aka `EMACS_INT` in C and `EmacsInt`.
+`Lisp_Objects` are really an integer aka `EMACS_INT` in C and `EmacsInt`.
 `LispObject` is a Rust construct that provides methods to help interact with one.
 
 ### Making an object
 
-`LispObject::from(foo)` unless it is a number. Then use `from_fixnum` or `from_natnum`.
+`LispObject::from(foo)` unless it is a number or a `Lisp_Object`. Then use
+`from_fixnum` or `from_natnum` for numbers and `from_raw` for `Lisp_Object`.
 
 ### EQ
 
@@ -226,8 +227,9 @@ If `foo` and `bar` are both LispObjects then:
 ## Numbers
 
 There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
-is equivalent to a i64 in Rust and a natnum is u64. In general, use a fixnum
-unless there is a reason to use a natnum.
+is equivalent to a i64/i32 in Rust and a natnum is u64/u32. In general, use a fixnum
+unless there is a reason to use a natnum. A fixnum is represented by a `EmacsInt` and
+natnum by a `EmacsUint`.
 
 ### Fixnum
 
@@ -279,7 +281,8 @@ becomes
 
 ``` rust
 for i in thing.iter_tails() {
-    func(i.car(), i.cdr());
+    let (head, tail) = i.as_tuple();
+    func(head, tail);
 }
 ```
 ## Windows
