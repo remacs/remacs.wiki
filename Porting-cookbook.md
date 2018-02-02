@@ -44,15 +44,10 @@ handles these definitions for us:
 
 /// Return t if OBJECT is a number (floating point or integer).
 #[lisp_fn]
-fn numberp(object: LispObject) -> LispObject {
-    LispObject::from_bool(object.is_number())
+pub fn numberp(object: LispObject) -> bool {
+    object.is_number()
 }
 ```
-
-Due to an issue with procedural macros (#263) `lisp_fn` will make all warnings
-and errors appear to be on its line instead of on the real line of Rust code.
-The easy work around is to comment out `lisp_fn` until the compile succeeds
-then enable it to do a final build and begin testing.
 
 The elisp name of the function is derived from the Rust name, with
 underscores replaced by hyphens.  If that is not possible (like for
@@ -61,10 +56,12 @@ the function `+`), you can give an elisp name as an argument to
 
 Optional arguments are also possible: to make the minimum number of
 arguments from elisp different from the number of Rust arguments,
-pass a `min = "n"` argument.
+pass a `min = "n"` argument. Any parameter after `n` can be either
+an `Option` wrapped type or a LispObject. The value will be `None` in
+the former case and `nil` in the latter.
 
 The docstring of the function should be the same as the docstring
-in the C code.  (Don't wonder about it being a comment there, Emacs
+in the C code. (Don't wonder about it being a comment there, Emacs
 has some magic that extracts it into a separate file.)
 
 Finally, delete the old C definition.
@@ -85,7 +82,8 @@ happy.
 ## Source code style guide
 
 In order to pass Travis checks on pull requests, the source has to
-be formatted according to the default style of `rustfmt-nightly`, version 0.2.9.
+be formatted according to the default style of `rustfmt-nightly`.
+Check the `.travis.yml` to see what version we are currently using.
 To do that, install `rustfmt`:
 
 ```
