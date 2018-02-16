@@ -223,6 +223,9 @@ If `foo` and `bar` are both LispObjects then:
 ``` rust
 #[lisp_fn(min = "1", intspec = "i")]
 ```
+## Calling lisp functions.
+### call0 .. call8
+The `call!` macro replaces all of these C functions. There is also `call_raw!` which can be used if all of the parameters are `Lisp_Object` instead of `LispObject`.
 
 ## Numbers
 
@@ -285,6 +288,10 @@ for i in thing.iter_tails() {
     func(head, tail);
 }
 ```
+## Lists
+### list1 .. list5
+These C functions have been replaced by a Rust macro `list!` defined in `eval_macros.rs`.
+
 ## Windows
 
 ### Macros
