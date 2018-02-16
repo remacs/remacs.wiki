@@ -145,6 +145,19 @@ For the checked arithmetic macros (`INT_ADD_WRAPV`,
 ### It is ok to use the `Qfoo` constants
 Sometimes we need to convert them into `LispObject` using `from_raw`. But sometimes it is better to leave them in their C form. It depends on how they are used in the function. For instance, there is `eq_raw` defined on `LispObject` so there is no reason to convert `Qfoo` just to compare it. Or if you want to compare a `Lisp_Object` to `Qnil` or `Qt` then just compare them directly instead of first converting the object into `LispObject`.
 
+### It is preferred to simply return instead of using `if` or `match`
+Use:
+
+    foo.is_nil()
+
+Instead of
+
+    if foo.is_nil() {
+        Qt
+    } else {
+        Qnil
+    }
+
 ### Assertions
 
 `eassert` in Emacs C should be `debug_assert!` in Rust.
