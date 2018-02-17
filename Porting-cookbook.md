@@ -1,7 +1,7 @@
 # Intro
 
 The goal of this document is to provide guidance for the developer when
-porting code from Emacs C code to Rust.
+porting code from Emacs C code to Rust. Be sure to read [CONTRIBUTING.md](https://github.com/Wilfred/remacs/blob/master/CONTRIBUTING.md) for details on the style of the Rust code and what makes great pull requests.
 
 ## Porting Elisp Primitive Functions: Walk-through
 
