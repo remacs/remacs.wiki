@@ -1,3 +1,4 @@
 # Porting Progress
 
-![Ported DEFUNs](defuns.png)
+![Ported DEFUNs](ported_defuns.png)
+![Remaining DEFUNs](remaining_defuns.png)
