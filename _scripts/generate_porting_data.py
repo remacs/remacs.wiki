@@ -3,8 +3,8 @@
 import os
 import subprocess
 
-EMACS_DIR = "/home/shaleh/repos/opensource/emacs"
-REMACS_DIR = "/home/shaleh/repos/mine/remacs"
+EMACS_DIR = "../emacs"
+REMACS_DIR = "../remacs"
 
 data = {
     'emacs': {
