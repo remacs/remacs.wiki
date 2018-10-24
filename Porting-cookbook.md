@@ -329,6 +329,3 @@ As an example here is how the `if` function is tested:
       (let ((if-tail (list '(progn (setcdr if-tail "abc") nil) t)))
         (should-error (eval (cons 'if if-tail)))))
 ```
-
-# Glossary
-* elt: short for element
