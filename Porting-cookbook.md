@@ -2,7 +2,6 @@
 
 - [Intro](#intro)
 - [Lisp Functions](#lisp-functions)
-    - [Function signature](#Function-signature)
     - [Names](#names)
     - [Minimum args and maximum args](#Minimum-args-and-maximum-args)
     - [Intspec](#intspec)
@@ -29,8 +28,6 @@ The goal of this document is to provide guidance for the developer when
 porting code from Emacs C code to Rust. Be sure to read [CONTRIBUTING.md](https://github.com/Wilfred/remacs/blob/master/CONTRIBUTING.md) for details on the style of the Rust code and what makes great pull requests.
 
 # Lisp Functions
-
-## Function signature
 
 This section is copied from the blog post http://db48x.net/rust-remacs-2018/
 
@@ -84,14 +81,6 @@ This code is so much better that it's hard to believe just how simple the implem
 
 ## Names
 
-Let's look at porting `numberp` to Rust.
-
-First, make sure you have configured and built Remacs on your
-system. You'll probably want to generate TAGS too, so you can jump to
-definitions of C functions.
-
-This is the definition of `numberp`:
-
 ``` c
 DEFUN ("numberp", Fnumberp, Snumberp, 1, 1, 0,
        doc: /* Return t if OBJECT is a number (floating point or integer).  */
@@ -138,10 +127,6 @@ arguments from elisp different from the number of Rust arguments,
 pass a `min = "n"` argument. Any parameter after `n` can be either
 an `Option` wrapped type or a LispObject. The value will be `None` in
 the former case and `nil` in the latter.
-
-The docstring of the function should be the same as the docstring
-in the C code. (Don't wonder about it being a comment there, Emacs
-has some magic that extracts it into a separate file.)
 
 ## Minimum args and maximum args
 
