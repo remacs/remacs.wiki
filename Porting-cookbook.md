@@ -122,13 +122,13 @@ underscores replaced by hyphens.  If that is not possible (like for
 the function `+`), you can give an elisp name as an argument to
 `lisp_fn`, like `#[lisp_fn(name = "+")]`.
 
+## Minimum args and maximum args
+
 Optional arguments are also possible: to make the minimum number of
 arguments from elisp different from the number of Rust arguments,
 pass a `min = "n"` argument. Any parameter after `n` can be either
 an `Option` wrapped type or a LispObject. The value will be `None` in
 the former case and `nil` in the latter.
-
-## Minimum args and maximum args
 
 ``` c
 DEFUN ("buffer-size", Fbuffer_size, Sbuffer_size, 0, 1, 0,
@@ -152,7 +152,7 @@ DEFUN ("goto-char", Fgoto_char, Sgoto_char, 1, 1, "NGoto char: ",
 #[lisp_fn(intspec = "NGoto char: ")]
 ```
 
-(Explanation of interactive codes)[https://www.gnu.org/software/emacs/manual/html_node/elisp/Interactive-Codes.html]
+https://www.gnu.org/software/emacs/manual/html_node/elisp/Interactive-Codes.html
 
 ## Unevalled
 
