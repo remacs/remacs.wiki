@@ -6,10 +6,10 @@
     - [Minimum args and maximum args](#Minimum-args-and-maximum-args)
     - [Function signature](#Function-signature)
     - [Intspec](#intspec)
+    - [Unevalled](#unevalled)
 - [Types](#types)
     - [LispObject and Lisp_Object](#LispObject-and-Lisp_Object)
     - [Numbers](#numbers)
-    
 - [Porting Tips](#porting-tips)
     - [C Macros](#c-macros)
     - [Widely used functions and macros](#funcs-and-macros)
@@ -106,7 +106,7 @@ In rust:
 #[lisp_fn(min = "1")]
 ```
 
-## Arguments
+## Function signature
 
 This section is copied from the blog post http://db48x.net/rust-remacs-2018/
 
@@ -169,6 +169,16 @@ DEFUN ("goto-char", Fgoto_char, Sgoto_char, 1, 1, "NGoto char: ",
 ```
 
 (Explanation of interactive codes)[https://www.gnu.org/software/emacs/manual/html_node/elisp/Interactive-Codes.html]
+
+## Unevalled
+
+``` c
+DEFUN ("quote", Fquote, Squote, 1, UNEVALLED, 0,
+```
+
+``` rust
+#[lisp_fn(unevalled = "true")]
+```
 
 # Types
 
