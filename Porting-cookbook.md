@@ -15,12 +15,13 @@
         - [Numbers](#numbers)
         - [Windows](#windows)
         - [Frames](#frames)
+    - [Misc](#misc)
 - [Safety](#safety)
 - [Rustfmt](#rustfmt)
+- [Rustdoc builds](#rustdoc-builds)
 - [Tests](#tests)
     - [Running tests](#running-tests)
     - [Writing tests](#writing-tests)
-
 
 # Intro
 
@@ -285,6 +286,26 @@ Then you can run this in the checkout root to reformat all Rust code:
 
 ```
 $ make rustfmt
+```
+
+# Rustdoc builds
+
+You can use rustdoc to generate API docs:
+
+``` bash
+# http://stackoverflow.com/a/39374515/509706
+$ cargo rustdoc -- \
+    --no-defaults \
+    --passes strip-hidden \
+    --passes collapse-docs \
+    --passes unindent-comments \
+    --passes strip-priv-imports
+```
+
+You can then open these docs with:
+
+``` bash
+$ cargo doc --open
 ```
 
 # Tests
