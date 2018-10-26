@@ -135,12 +135,12 @@ the former case and `nil` in the latter.
 DEFUN ("buffer-size", Fbuffer_size, Sbuffer_size, 0, 1, 0,
 ```
        
-`0,1,0` means "minimum of 1, maximum of 2 and 0 for no intspec"
+`0,1,0` means "minimum of 0, maximum of 1 and 0 for no intspec"
 
 In rust:
 
 ``` rust
-#[lisp_fn(min = "1")]
+#[lisp_fn(min = "0")]
 ```
 
 ## Intspec
