@@ -21,6 +21,8 @@
 - [Tests](#tests)
     - [Running tests](#running-tests)
     - [Writing tests](#writing-tests)
+        - [Elisp](#elisp)
+        - [Rust](#rust)
 
 <!-- markdown-toc end -->
 
@@ -326,6 +328,8 @@ only run the tests in that directory.
 
 ## Writing tests
 
+### Elisp
+
 Add new tests to `test/rust_src/src/<filename>-tests.el`. There are good examples in the directory to follow.
 In general, there should be at least one test function for each Rust function. This function should be a 'smoke' test. Does the Rust call succeed for common values? Does it fail for common values? More complex tests or tests that involve several lisp functions should be defined in a function named after what the test is trying to validate.
 
@@ -350,3 +354,19 @@ As an example here is how the `if` function is tested:
       (let ((if-tail (list '(progn (setcdr if-tail "abc") nil) t)))
         (should-error (eval (cons 'if if-tail)))))
 ```
+
+### Rust
+
+``` rust
+#[cfg(test)]
+use std::cmp::max;
+
+#[test]
+fn test_lisp_float_size() {
+    let double_size = mem::size_of::<EmacsDouble>();
+    let ptr_size = mem::size_of::<*const Lisp_Float>();
+
+    assert!(mem::size_of::<Lisp_Float>() == max(double_size, ptr_size));
+}
+```
+
