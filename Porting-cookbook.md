@@ -1,18 +1,19 @@
+<!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
 - [Intro](#intro)
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
-    - [Minimum args and maximum args](#Minimum-args-and-maximum-args)
+    - [Minimum and maximum args](#minimum-and-maximum-args)
     - [Intspec](#intspec)
     - [Unevalled](#unevalled)
 - [Types](#types)
-    - [LispObject and Lisp_Object](#LispObject-and-Lisp_Object)
+    - [LispObject and Lisp_Object](#lispobject-and-lispobject)
     - [Numbers](#numbers)
-- [Porting Tips](#porting-tips)
+- [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
-    - [Widely used functions and macros](#funcs-and-macros)
-        - [Numbers](#numbers)
+    - [Widely used functions and macros](#widely-used-functions-and-macros)
+        - [Numbers](#numbers-1)
         - [Windows](#windows)
         - [Frames](#frames)
     - [Misc](#misc)
@@ -22,6 +23,8 @@
 - [Tests](#tests)
     - [Running tests](#running-tests)
     - [Writing tests](#writing-tests)
+
+<!-- markdown-toc end -->
 
 # Intro
 
