@@ -5,6 +5,7 @@
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
     - [Minimum and maximum args](#minimum-and-maximum-args)
+    - [Many](#many)
     - [Intspec](#intspec)
     - [Unevalled](#unevalled)
 - [Porting tips](#porting-tips)
@@ -141,6 +142,19 @@ In rust:
 
 ``` rust
 #[lisp_fn(min = "0")]
+```
+
+## Many
+
+``` c
+DEFUN ("append", Fappend, Sappend, 0, MANY, 0,
+  (ptrdiff_t nargs, Lisp_Object *args)
+```
+
+``` rust
+#[lisp_fn]
+pub fn append(args: &mut [LispObject]) -> LispObject {
+}
 ```
 
 ## Intspec
