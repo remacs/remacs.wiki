@@ -7,13 +7,10 @@
     - [Minimum and maximum args](#minimum-and-maximum-args)
     - [Intspec](#intspec)
     - [Unevalled](#unevalled)
-- [Types](#types)
-    - [LispObject and Lisp_Object](#lispobject-and-lispobject)
-    - [Numbers](#numbers)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
     - [Widely used functions and macros](#widely-used-functions-and-macros)
-        - [Numbers](#numbers-1)
+        - [Numbers](#numbers)
         - [Windows](#windows)
         - [Frames](#frames)
     - [Misc](#misc)
@@ -167,20 +164,6 @@ DEFUN ("quote", Fquote, Squote, 1, UNEVALLED, 0,
 ``` rust
 #[lisp_fn(unevalled = "true")]
 ```
-
-# Types
-
-## LispObject and Lisp_Object
-
-`Lisp_Objects` are really an integer aka `EMACS_INT` in C and `EmacsInt` in rust.
-`LispObject` is a Rust construct that provides methods to help interact with one.
-
-## Numbers
-
-There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
-is equivalent to a i64/i32 in Rust and a natnum is u64/u32. In general, use a fixnum
-unless there is a reason to use a natnum. A fixnum is represented by a `EmacsInt` and
-natnum by a `EmacsUint`.
 
 # Porting tips
 
