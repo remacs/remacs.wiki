@@ -8,6 +8,7 @@
     - [Many](#many)
     - [Intspec](#intspec)
     - [Unevalled](#unevalled)
+- [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
     - [Widely used functions and macros](#widely-used-functions-and-macros)
@@ -180,6 +181,69 @@ DEFUN ("quote", Fquote, Squote, 1, UNEVALLED, 0,
 ``` rust
 #[lisp_fn(unevalled = "true")]
 ```
+
+# Lisp Variables
+
+You may also be aware that the C code must quickly and frequently access the current value of a large number of Lisp variables. To make this possible, the C code stores these values in global variables. Yes, lots of global variables. In fact, these aren't just file globals accessible to only one translation unit, these are static variables that are accessible across the whole program. We've started porting these to Rust now as well.
+
+``` c
+DEFVAR_LISP ("post-self-insert-hook", Vpost_self_insert_hook,
+    doc: /* Hook run at the end of `self-insert-command'.
+    This is run after inserting the character.  */);
+      Vpost_self_insert_hook = Qnil;
+```
+
+Like DEFUN, DEFVAR_LISP takes both a Lisp name and the C name. The C name becomes the name of the global variable, while the Lisp name is what gets used in Lisp source code. Setting the default value of this variable happens in a separate statement, which is fine.
+
+
+``` rust
+/// Hook run at the end of `self-insert-command'.
+/// This is run after inserting the character.
+defvar_lisp!(Vpost_self_insert_hook, "post-self-insert-hook", Qnil);
+```
+
+The Rust version must still take both names (this could be simplified if we wrote this macro using a procedural macro), but it also takes a default value. As before, the docstring becomes a comment which all other Rust tooling will recognize.
+
+You might be interested in how this is implemented as well:
+
+``` c
+#define DEFVAR_LISP(lname, vname, doc)		\
+  do {						\
+    static struct Lisp_Objfwd o_fwd;		\
+    defvar_lisp (&o_fwd, lname, &globals.f_ ## vname);		\
+  } while (false)
+```
+
+The C macro is not very complicated, but there are two somewhat subtle points. First, it creates an (uninitialized) static variable called o_fwd, of type Lisp_Objfwd. This holds the variable's value, which is a a Lisp_Object. It then calls the defvar_lisp function to initialize the fields of this struct, and also to register the variable in the Lisp runtime's global environment, making it accessible to Lisp code.
+
+The first subtle point is that every invocation of this marco uses the same variable name, o_fwd. If you call this macro more than once inside the same scope, then they would all be the exact same static variable. Instead the macro body is wrapped inside a do while false loop so that each one has a separate little scope to live in.
+
+The other subtlty is that the Lisp_Objfwd struct actually only has a pointer to the value; we still have to allocate some storage for that value somewhere. We take the address of a field on something called globals here; that's the real storage location. This globals object is just a big global struct that holds all the global variables; one day when Emacs is really multi-threaded, there can be one of these per thread and a lot of the rest of the code will just work.
+
+
+``` rust
+#[macro_export]
+macro_rules! defvar_lisp {
+    ($field_name:ident, $lisp_name:expr, $value:expr) => {{
+        #[allow(unused_unsafe)]
+        unsafe {
+            #[allow(const_err)]
+            static mut o_fwd: ::hacks::Hack<::data::Lisp_Objfwd> =
+                unsafe { ::hacks::Hack::uninitialized() };
+            ::remacs_sys::defvar_lisp(
+                o_fwd.get_mut(),
+                concat!($lisp_name, "\0").as_ptr() as *const i8,
+                &mut ::remacs_sys::globals.$field_name,
+            );
+            ::remacs_sys::globals.$field_name = $value;
+        }
+    }};
+}
+```
+
+The Rust version of this macro is rather longer. Primarily this is because it takes a lot more typing to get a proper uninitialized value in a Rust program. Some would argue that all of this typing is a bad thing, but this is very much an unsafe operation. We're basically promising very precisely that we know this value is uninitialized, and that it will be completely and correctly initialized by the end of this unsafe block.
+
+We then call the same defvar_lisp function with the same values, so that the Lisp_Objfwd struct gets initialized and registered in exactly the same way as in the C code. We do have take care to ensure that the Lisp name of the variable is a null-terminated string though.
 
 # Porting tips
 
