@@ -16,6 +16,7 @@
         - [Windows](#windows)
         - [Frames](#frames)
     - [Misc](#misc)
+- [Iterators](#iterators)
 - [Safety](#safety)
 - [Rustfmt](#rustfmt)
 - [Rustdoc builds](#rustdoc-builds)
@@ -33,8 +34,6 @@ The goal of this document is to provide guidance for the developer when
 porting code from Emacs C code to Rust. Be sure to read [CONTRIBUTING.md](https://github.com/Wilfred/remacs/blob/master/CONTRIBUTING.md) for details on the style of the Rust code and what makes great pull requests.
 
 # Lisp Functions
-
-This section is copied from the blog post http://db48x.net/rust-remacs-2018/
 
 The first thing to look at is the C implementation for the `atan` function. It takes an optional second argument, which makes it interesting. The complicated mathematical bits, on the other hand, are handled by the standard library. This allows us to focus on the porting process without getting distracted by the math.
 
@@ -294,6 +293,80 @@ For the checked arithmetic macros (`INT_ADD_WRAPV`,
 
 `emacs_abort()` in Emacs C should be `panic!("reason for panicking")`
 in Rust.
+
+# Iterators
+
+This is a basic iterator example. There are also more complex iterator implementations in remacs.
+
+``` rust
+impl LispOverlayRef {
+    pub fn iter(self) -> LispOverlayIter {
+        LispOverlayIter {
+            current: Some(self),
+        }
+    }
+}
+
+pub struct LispOverlayIter {
+    current: Option<LispOverlayRef>,
+}
+
+impl Iterator for LispOverlayIter {
+    type Item = LispOverlayRef;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let c = self.current;
+        match c {
+            None => None,
+            Some(o) => {
+                self.current = LispOverlayRef::from_ptr(o.next as *mut c_void);
+                c
+            }
+        }
+    }
+}
+```
+
+We can see the overlay iterator in action when we take a look at the function `overlay-lists`.
+
+``` c
+DEFUN ("overlay-lists", Foverlay_lists, Soverlay_lists, 0, 0, 0,
+  (void)
+{
+  struct Lisp_Overlay *ol;
+  Lisp_Object before = Qnil, after = Qnil, tmp;
+
+  for (ol = current_buffer->overlays_before; ol; ol = ol->next)
+    {
+      XSETMISC (tmp, ol);
+      before = Fcons (tmp, before);
+    }
+  for (ol = current_buffer->overlays_after; ol; ol = ol->next)
+    {
+      XSETMISC (tmp, ol);
+      after = Fcons (tmp, after);
+    }
+
+  return Fcons (Fnreverse (before), Fnreverse (after));
+}
+```
+
+becomes
+
+``` rust
+pub fn overlay_lists() -> LispObject {
+    let list_overlays = |ol: LispOverlayRef| -> LispObject {
+        ol.iter()
+            .fold(Qnil, |accum, n| unsafe { Fcons(n.as_lisp_obj(), accum) })
+    };
+
+    let cur_buf = ThreadState::current_buffer();
+    let before = cur_buf.overlays_before().map_or(Qnil, &list_overlays);
+    let after = cur_buf.overlays_after().map_or(Qnil, &list_overlays);
+    unsafe { Fcons(Fnreverse(before), Fnreverse(after)) }
+}
+```
+
 
 # Safety
 
