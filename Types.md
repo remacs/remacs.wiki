@@ -7,14 +7,15 @@
 - [Lisp_Type](#lisptype)
     - [Symbols](#symbols)
     - [Misc](#misc)
+        - [Marker](#marker)
+        - [Overlay](#overlay)
     - [Integers](#integers)
     - [Strings](#strings)
     - [Vector-like](#vector-like)
         - [Vectorlike Header](#vectorlike-header)
         - [Pseudovectors](#pseudovectors)
-    - [Lisp Cons](#lisp-cons)
-    - [Lisp Float](#lisp-float)
-- [Lisp_Misc_Type](#lispmisctype)
+    - [Cons](#cons)
+    - [Float](#float)
 - [Additional remacs types](#additional-remacs-types)
 
 <!-- markdown-toc end -->
@@ -46,75 +47,196 @@ Aside from saving us a lot of time, Bindgen also gives us relatively nice ways t
 First allow me to show you a fairly important C structure called Lisp_Symbol. This struct holds all of the information that Emacs knows about a Lisp symbol. It's got a number of bit fields as well as an internal union. Note that I've elided the comments from this declaration:
 
 ``` c
-    struct Lisp_Symbol
-    {
-      bool_bf gcmarkbit : 1;
-      ENUM_BF (symbol_redirect) redirect : 3;
-      ENUM_BF (symbol_trapped_write) trapped_write : 2;
-      unsigned interned : 2;
-      bool_bf declared_special : 1;
-      bool_bf pinned : 1;
-      Lisp_Object name;
-      union {
-        Lisp_Object value;
-        struct Lisp_Symbol *alias;
-        struct Lisp_Buffer_Local_Value *blv;
-        union Lisp_Fwd *fwd;
-      } val;
-      Lisp_Object function;
-      Lisp_Object plist;
-      struct Lisp_Symbol *next;
-    };
+struct Lisp_Symbol
+{
+  bool_bf gcmarkbit : 1;
+  ENUM_BF (symbol_redirect) redirect : 3;
+  ENUM_BF (symbol_trapped_write) trapped_write : 2;
+  unsigned interned : 2;
+  bool_bf declared_special : 1;
+  bool_bf pinned : 1;
+  Lisp_Object name;
+  union {
+    Lisp_Object value;
+    struct Lisp_Symbol *alias;
+    struct Lisp_Buffer_Local_Value *blv;
+    union Lisp_Fwd *fwd;
+  } val;
+  Lisp_Object function;
+  Lisp_Object plist;
+  struct Lisp_Symbol *next;
+};
 ```
 
 ENUM_BF and bool_bf are C preprocessor hacks that allow the code to be compiled even when the compiler doesn't support enums or bools as bitfield types. Bindgen generates the following Rust struct:
 
 ``` rust
-    #[repr(C)]
-    pub struct Lisp_Symbol {
-        pub _bitfield_1: __BindgenBitfieldUnit<[u8; 2usize], u8>,
-        pub name: Lisp_Object,
-        pub val: Lisp_Symbol__bindgen_ty_1,
-        pub function: Lisp_Object,
-        pub plist: Lisp_Object,
-        pub next: *mut Lisp_Symbol,
-    }
-    #[repr(C)]
-    pub union Lisp_Symbol__bindgen_ty_1 {
-        pub value: Lisp_Object,
-        pub alias: *mut Lisp_Symbol,
-        pub blv: *mut Lisp_Buffer_Local_Value,
-        pub fwd: *mut Lisp_Fwd,
-        _bindgen_union_align: u64,
-    }
+#[repr(C)]
+pub struct Lisp_Symbol {
+    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 2usize], u8>,
+    pub name: Lisp_Object,
+    pub val: Lisp_Symbol__bindgen_ty_1,
+    pub function: Lisp_Object,
+    pub plist: Lisp_Object,
+    pub next: *mut Lisp_Symbol,
+}
+#[repr(C)]
+pub union Lisp_Symbol__bindgen_ty_1 {
+    pub value: Lisp_Object,
+    pub alias: *mut Lisp_Symbol,
+    pub blv: *mut Lisp_Buffer_Local_Value,
+    pub fwd: *mut Lisp_Fwd,
+    _bindgen_union_align: u64,
+}
 ```
 
 As you can see, the bitfields become rather opaque; they're no longer listed in the struct. (You can, however, still see that they occupy two bytes in the struct.) Instead, Bindgen creates getter and setter methods and adds them to the impl Lisp_Symbol. I'll just show an excerpt here:
 
 ``` rust
-    impl Lisp_Symbol {
-        #[inline]
-        pub fn gcmarkbit(&self) -> bool_bf {
-            unsafe { ::std::mem::transmute(self._bitfield_1.get(0usize, 1u8) as u8) }
-        }
-        #[inline]
-        pub fn set_gcmarkbit(&mut self, val: bool_bf) {
-            unsafe {
-                let val: u8 = ::std::mem::transmute(val);
-                self._bitfield_1.set(0usize, 1u8, val as u64)
-            }
-        }
-        // ---8<---
+impl Lisp_Symbol {
+    #[inline]
+    pub fn gcmarkbit(&self) -> bool_bf {
+        unsafe { ::std::mem::transmute(self._bitfield_1.get(0usize, 1u8) as u8) }
     }
+    #[inline]
+    pub fn set_gcmarkbit(&mut self, val: bool_bf) {
+        unsafe {
+            let val: u8 = ::std::mem::transmute(val);
+            self._bitfield_1.set(0usize, 1u8, val as u64)
+        }
+    }
+    // ---8<---
+}
 ```
 
 The union is also a little more verbose than before, as it cannot be put anonymously into the rest of the struct; Rust requires that it have a proper name, and so Bindgen has generated one. It's not great, but it'll suffice.
 
 # Lisp_Type
+
+``` c
+enum Lisp_Type
+  {
+    /* Symbol.  XSYMBOL (object) points to a struct Lisp_Symbol.  */
+    Lisp_Symbol = 0,
+
+    /* Miscellaneous.  XMISC (object) points to a union Lisp_Misc,
+       whose first member indicates the subtype.  */
+    Lisp_Misc = 1,
+
+    /* Integer.  XINT (obj) is the integer value.  */
+    Lisp_Int0 = 2,
+    Lisp_Int1 = USE_LSB_TAG ? 6 : 3,
+
+    /* String.  XSTRING (object) points to a struct Lisp_String.
+       The length of the string, and its contents, are stored therein.  */
+    Lisp_String = 4,
+
+    /* Vector of Lisp objects, or something resembling it.
+       XVECTOR (object) points to a struct Lisp_Vector, which contains
+       the size and contents.  The size field also contains the type
+       information, if it's not a real vector object.  */
+    Lisp_Vectorlike = 5,
+
+    /* Cons.  XCONS (object) points to a struct Lisp_Cons.  */
+    Lisp_Cons = USE_LSB_TAG ? 3 : 6,
+
+    Lisp_Float = 7
+  };
+```
+
 ## Symbols
+
+```c
+struct Lisp_Symbol
+{
+  bool_bf gcmarkbit : 1;
+
+  /* Indicates where the value can be found:
+     0 : it's a plain var, the value is in the `value' field.
+     1 : it's a varalias, the value is really in the `alias' symbol.
+     2 : it's a localized var, the value is in the `blv' object.
+     3 : it's a forwarding variable, the value is in `forward'.  */
+  ENUM_BF (symbol_redirect) redirect : 3;
+
+  /* 0 : normal case, just set the value
+     1 : constant, cannot set, e.g. nil, t, :keywords.
+     2 : trap the write, call watcher functions.  */
+  ENUM_BF (symbol_trapped_write) trapped_write : 2;
+
+  /* Interned state of the symbol.  This is an enumerator from
+     enum symbol_interned.  */
+  unsigned interned : 2;
+
+  /* True means that this variable has been explicitly declared
+     special (with `defvar' etc), and shouldn't be lexically bound.  */
+  bool_bf declared_special : 1;
+
+  /* True if pointed to from purespace and hence can't be GC'd.  */
+  bool_bf pinned : 1;
+
+  /* The symbol's name, as a Lisp string.  */
+  Lisp_Object name;
+
+  /* Value of the symbol or Qunbound if unbound.  Which alternative of the
+     union is used depends on the `redirect' field above.  */
+  union {
+    Lisp_Object value;
+    struct Lisp_Symbol *alias;
+    struct Lisp_Buffer_Local_Value *blv;
+    union Lisp_Fwd *fwd;
+  } val;
+
+  /* Function value of the symbol or Qnil if not fboundp.  */
+  Lisp_Object function;
+
+  /* The symbol's property list.  */
+  Lisp_Object plist;
+
+  /* Next symbol in obarray bucket, if the symbol is interned.  */
+  struct Lisp_Symbol *next;
+};
+```
+
+
 ## Misc
+
+``` c
+/* This is the set of data types that share a common structure.
+   The first member of the structure is a type code from this set.
+   The enum values are arbitrary, but we'll use large numbers to make it
+   more likely that we'll spot the error if a random word in memory is
+   mistakenly interpreted as a Lisp_Misc.  */
+enum Lisp_Misc_Type
+  {
+    Lisp_Misc_Free = 0x5eab,
+    Lisp_Misc_Marker,
+    Lisp_Misc_Overlay,
+    Lisp_Misc_Save_Value,
+    Lisp_Misc_Finalizer,
+    Lisp_Misc_User_Ptr,
+    /* This is not a type code.  It is for range checking.  */
+    Lisp_Misc_Limit
+  };
+```
+
+### Marker
+### Overlay
+
 ## Integers
 ## Strings
+
+``` c
+/* In a string or vector, the sign bit of the `size' is the gc mark bit.  */
+
+struct GCALIGNED Lisp_String
+  {
+    ptrdiff_t size;
+    ptrdiff_t size_byte;
+    INTERVAL intervals;		/* Text properties in this string.  */
+    unsigned char *data;
+  };
+```
+
 ## Vector-like
 ### Vectorlike Header
 
@@ -187,7 +309,6 @@ enum pvec_type
 };
 ```
 
-## Lisp Cons
-## Lisp Float
-# Lisp_Misc_Type
+## Cons
+## Float
 # Additional remacs types
