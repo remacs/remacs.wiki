@@ -2,6 +2,7 @@
 **Table of Contents**
 
 - [Intro](#intro)
+    - [Naming conventions](#naming-conventions)
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
     - [Minimum and maximum args](#minimum-and-maximum-args)
@@ -33,6 +34,20 @@
 
 The goal of this document is to provide guidance for the developer when
 porting code from Emacs C code to Rust. Be sure to read [CONTRIBUTING.md](https://github.com/Wilfred/remacs/blob/master/CONTRIBUTING.md) for details on the style of the Rust code and what makes great pull requests.
+
+## Naming conventions
+
+Code in Remacs should use the same naming conventions for elisp namespaces, to make translation
+straightforward.
+
+This means that an elisp function `do-stuff` will have a corresponding
+Rust function `Fdo_stuff`, and a declaration struct `Sdo_stuff`. A
+lisp variable `do-stuff` will have a Rust variable `Vdo_stuff` and a
+symbol `'do-stuff` will have a Rust variable `Qdo_stuff`.
+
+Otherwise, we follow Rust naming conventions, with docstrings noting
+equivalent functions or macros in C. When incrementally porting, we
+may define Rust functions with the same name as their C predecessors.
 
 # Lisp Functions
 
