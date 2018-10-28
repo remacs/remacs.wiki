@@ -8,6 +8,7 @@
     - [Many](#many)
     - [Intspec](#intspec)
     - [Unevalled](#unevalled)
+    - [Return Types](#return-types)
 - [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
@@ -180,6 +181,36 @@ DEFUN ("quote", Fquote, Squote, 1, UNEVALLED, 0,
 ``` rust
 #[lisp_fn(unevalled = "true")]
 ```
+
+## Return Types
+
+As seen above, `lisp_fn` can cast return values to `LispObject`s.
+
+A rust `bool` will result in either `Qt` or `Qnil`.
+
+``` rust
+pub fn numberp(object: LispObject) -> bool {
+```
+
+The macro also supports `Option` types.
+In the following example, the method `as_buffer` returns a `Option<LispBufferRef>`.
+In case of `Some(buffer)` the returned `LispObject` will be a `Lisp_Buffer` and for `None` it will be `Qnil`.
+
+``` rust
+pub fn as_buffer(self) -> Option<LispBufferRef> {
+    self.as_vectorlike().and_then(|v| v.as_buffer())
+}
+```
+
+It's also possible to return `LispBufferRef`.
+
+``` rust
+pub fn as_buffer_or_error(self) -> LispBufferRef {
+    self.as_buffer()
+        .unwrap_or_else(|| wrong_type!(Qbufferp, self))
+}
+```
+
 
 # Lisp Variables
 
