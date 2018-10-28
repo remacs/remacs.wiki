@@ -1,33 +1,32 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
-- [LispObject and Lisp_Object](#lispobject-and-lispobject)
-- [EmacsInt and EMACS_INT](#emacsint-and-emacsint)
+- [LispObject](#lispobject)
+- [EMACS_INT](#emacsint)
 - [ENUM_BF and bool_bf](#enumbf-and-boolbf)
 - [Lisp_Type](#lisptype)
     - [Symbols](#symbols)
     - [Misc](#misc)
         - [Marker](#marker)
-        - [Overlay](#overlay)
-    - [Integers](#integers)
-    - [Strings](#strings)
+        - [Overlays](#overlays)
     - [Vector-like](#vector-like)
         - [Vectorlike Header](#vectorlike-header)
         - [Pseudovectors](#pseudovectors)
     - [Cons](#cons)
     - [Float](#float)
 - [Additional remacs types](#additional-remacs-types)
+    - [ExternalPtr](#externalptr)
 
 <!-- markdown-toc end -->
 
-# LispObject and Lisp_Object
+# LispObject
 
 `Lisp_Objects` is an integer aka `EMACS_INT` in C and `EmacsInt` in rust.
 It is also used as a pointer and bitmasking is used to add extra data to the Lisp_Object. 
 
 `LispObject` is a Rust construct that provides methods to help interact with one.
 
-# EmacsInt and EMACS_INT
+# EMACS_INT
 
 There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
 is equivalent to a i64/i32 in Rust and a natnum is u64/u32. In general, use a fixnum
@@ -220,20 +219,75 @@ enum Lisp_Misc_Type
 ```
 
 ### Marker
-### Overlay
-
-## Integers
-## Strings
 
 ``` c
-/* In a string or vector, the sign bit of the `size' is the gc mark bit.  */
+struct Lisp_Marker
+{
+  ENUM_BF (Lisp_Misc_Type) type : 16;		/* = Lisp_Misc_Marker */
+  bool_bf gcmarkbit : 1;
+  unsigned spacer : 13;
+  /* This flag is temporarily used in the functions
+     decode/encode_coding_object to record that the marker position
+     must be adjusted after the conversion.  */
+  bool_bf need_adjustment : 1;
+  /* True means normal insertion at the marker's position
+     leaves the marker after the inserted text.  */
+  bool_bf insertion_type : 1;
+  /* This is the buffer that the marker points into, or 0 if it points nowhere.
+     Note: a chain of markers can contain markers pointing into different
+     buffers (the chain is per buffer_text rather than per buffer, so it's
+     shared between indirect buffers).  */
+  /* This is used for (other than NULL-checking):
+     - Fmarker_buffer
+     - Fset_marker: check eq(oldbuf, newbuf) to avoid unchain+rechain.
+     - unchain_marker: to find the list from which to unchain.
+     - Fkill_buffer: to only unchain the markers of current indirect buffer.
+     */
+  struct buffer *buffer;
 
-struct GCALIGNED Lisp_String
+  /* The remaining fields are meaningless in a marker that
+     does not point anywhere.  */
+
+  /* For markers that point somewhere,
+     this is used to chain of all the markers in a given buffer.  */
+  /* We could remove it and use an array in buffer_text instead.
+     That would also allow us to preserve it ordered.  */
+  struct Lisp_Marker *next;
+  /* This is the char position where the marker points.  */
+  ptrdiff_t charpos;
+  /* This is the byte position.
+     It's mostly used as a charpos<->bytepos cache (i.e. it's not directly
+     used to implement the functionality of markers, but rather to (ab)use
+     markers as a cache for char<->byte mappings).  */
+  ptrdiff_t bytepos;
+};
+```
+
+### Overlays
+
+``` c
+/* START and END are markers in the overlay's buffer, and
+   PLIST is the overlay's property list.  */
+struct Lisp_Overlay
+/* An overlay's real data content is:
+   - plist
+   - buffer (really there are two buffer pointers, one per marker,
+     and both points to the same buffer)
+   - insertion type of both ends (per-marker fields)
+   - start & start byte (of start marker)
+   - end & end byte (of end marker)
+   - next (singly linked list of overlays)
+   - next fields of start and end markers (singly linked list of markers).
+   I.e. 9words plus 2 bits, 3words of which are for external linked lists.
+*/
   {
-    ptrdiff_t size;
-    ptrdiff_t size_byte;
-    INTERVAL intervals;		/* Text properties in this string.  */
-    unsigned char *data;
+    ENUM_BF (Lisp_Misc_Type) type : 16;	/* = Lisp_Misc_Overlay */
+    bool_bf gcmarkbit : 1;
+    unsigned spacer : 15;
+    struct Lisp_Overlay *next;
+    Lisp_Object start;
+    Lisp_Object end;
+    Lisp_Object plist;
   };
 ```
 
@@ -310,5 +364,56 @@ enum pvec_type
 ```
 
 ## Cons
+
+
+``` c
+struct GCALIGNED Lisp_Cons
+  {
+    /* Car of this cons cell.  */
+    Lisp_Object car;
+
+    union
+    {
+      /* Cdr of this cons cell.  */
+      Lisp_Object cdr;
+
+      /* Used to chain conses on a free list.  */
+      struct Lisp_Cons *chain;
+    } u;
+  };
+```
+
 ## Float
+
+``` c
+struct Lisp_Float
+  {
+    union
+    {
+      double data;
+      struct Lisp_Float *chain;
+    } u;
+  };
+```
+
 # Additional remacs types
+## ExternalPtr
+
+``` rust
+pub struct ExternalPtr<T>(*mut T);
+```
+
+``` rust
+pub type LispBufferRef = ExternalPtr<Lisp_Buffer>;
+```
+
+``` rust
+impl<T> PartialEq for ExternalPtr<T> {
+    fn eq(&self, other: &ExternalPtr<T>) -> bool {
+        self.as_ptr() == other.as_ptr()
+    }
+}
+```
+
+
+
