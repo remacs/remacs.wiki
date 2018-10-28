@@ -3,6 +3,7 @@
 
 - [Intro](#intro)
     - [Naming conventions](#naming-conventions)
+    - [Bindgen](#bindgen)
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
     - [Minimum and maximum args](#minimum-and-maximum-args)
@@ -48,6 +49,11 @@ symbol `'do-stuff` will have a Rust variable `Qdo_stuff`.
 Otherwise, we follow Rust naming conventions, with docstrings noting
 equivalent functions or macros in C. When incrementally porting, we
 may define Rust functions with the same name as their C predecessors.
+
+## Bindgen
+
+We use [rust-bindgen](https://github.com/rust-lang-nursery/rust-bindgen) to automatically generate bindings. This will result in longer compile times, but also in less time to port C code to rust.
+Since creating those bindings manually also was the source of several bugs, bindgen is a major improvement.
 
 # Lisp Functions
 
