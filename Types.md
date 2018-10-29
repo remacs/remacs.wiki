@@ -1,10 +1,10 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
-- [LispObject](#lispobject)
-- [EMACS_INT](#emacsint)
-- [ENUM_BF and bool_bf](#enumbf-and-boolbf)
-- [Lisp_Type](#lisptype)
+- [LispObject and Lisp_Object](#LispObject-and-Lisp_Object)
+- [EmacsInt and EMACS_INT](#EmacsInt-and-EMACS_INT)
+- [ENUM_BF and bool_bf](#enum_bf-and-bool_bf)
+- [Lisp_Type](#lisp_type)
     - [Symbols](#symbols)
     - [Misc](#misc)
         - [Marker](#marker)
@@ -19,14 +19,14 @@
 
 <!-- markdown-toc end -->
 
-# LispObject
+# LispObject and Lisp_Object
 
 `Lisp_Objects` is an integer aka `EMACS_INT` in C and `EmacsInt` in rust.
 It is also used as a pointer and bitmasking is used to add extra data to the Lisp_Object. 
 
 `LispObject` is a Rust construct that provides methods to help interact with one.
 
-# EMACS_INT
+# EmacsInt and EMACS_INT
 
 There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
 is equivalent to a i64/i32 in Rust and a natnum is u64/u32. In general, use a fixnum
