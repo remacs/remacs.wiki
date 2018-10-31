@@ -14,10 +14,6 @@
 - [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
-    - [Widely used functions and macros](#widely-used-functions-and-macros)
-        - [Numbers](#numbers)
-        - [Windows](#windows)
-        - [Frames](#frames)
     - [Misc](#misc)
 - [Iterators](#iterators)
 - [Safety](#safety)
@@ -310,34 +306,6 @@ naming conventions for the new function.
 For the checked arithmetic macros (`INT_ADD_WRAPV`,
 `INT_MULTIPLY_WRAPV` and so on), you can simply use `.checked_add`,
 `.checked_mul` from the Rust stdlib.
-
-## Widely used functions and macros
-
-### Numbers
-
-`XSETINT(num)` -> `LispObject::from_fixnum(num)`
-
-`XSETFASTINT(num)` -> `LispObject::from_natnum(num)`
-
-`CHECK_NUMBER_COERCE_MARKER(x)` -> `x.as_fixnum_coerce_marker_or_error()`
-
-### Windows
-
-`WINDOW_LEAF_P(window)` -> `window.is_live()`
-
-`WINDOW_VALID_P(window)` -> `window.is_valid()`
-
-`decode_any_window(window)` -> `window_or_selected(window)`
-
-`decode_live_window(window)` -> `window_live_or_selected(window)`
-
-`decode_valid_window(window)` -> `window_valid_or_selected(window)`
-
-### Frames
-
-`decode_any_frame(frame)` -> `frame_or_selected(frame)`
-
-`decode_live_frame(frame)` -> `frame_live_or_selected(frame)`
 
 ## Misc
 
