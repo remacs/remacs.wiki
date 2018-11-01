@@ -16,6 +16,8 @@
     - [Float](#float)
 - [Additional remacs types](#additional-remacs-types)
     - [ExternalPtr](#externalptr)
+    - [LispBufferOrName](#lispbufferorname)
+    - [LispBufferOrCurrent](#lispbufferorcurrent)
 
 <!-- markdown-toc end -->
 
@@ -415,5 +417,62 @@ impl<T> PartialEq for ExternalPtr<T> {
 }
 ```
 
+## LispBufferOrName
+
+``` rust
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum LispBufferOrName {
+    Buffer(LispObject),
+    Name(LispObject),
+}
+```
+
+``` rust
+#[lisp_fn]
+pub fn get_buffer(buffer_or_name: LispObject) -> LispObject {
+    if buffer_or_name.is_buffer() {
+        buffer_or_name
+    } else {
+        buffer_or_name.as_string_or_error();
+        cdr(assoc_ignore_text_properties(buffer_or_name, unsafe {
+            Vbuffer_alist
+        }))
+    }
+}
+```
+
+``` rust
+#[lisp_fn]
+pub fn get_buffer(buffer_or_name: LispBufferOrName) -> Option<LispBufferRef> {
+    buffer_or_name.into()
+}
+```
+
+## LispBufferOrCurrent
 
 
+``` rust
+pub struct LispBufferOrCurrent(LispBufferRef);
+```
+
+``` rust
+#[lisp_fn(min = "0")]
+pub fn buffer_file_name(buffer: LispObject) -> LispObject {
+    let buf = if buffer.is_nil() {
+        ThreadState::current_buffer()
+    } else {
+        buffer.as_buffer_or_error()
+    };
+
+    buf.filename_
+}
+```
+
+``` rust
+#[lisp_fn(min = "0")]
+pub fn buffer_file_name(buffer: LispBufferOrCurrent) -> LispObject {
+    let buf = buffer.unwrap();
+
+    buf.filename_
+}
+```
