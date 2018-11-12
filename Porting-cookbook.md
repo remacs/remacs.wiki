@@ -203,6 +203,8 @@ DEFUN ("quote", Fquote, Squote, 1, UNEVALLED, 0,
 
 As seen above, `lisp_fn` can cast return values to `LispObject`s.
 
+
+
 A rust `bool` will result in either `Qt` or `Qnil`.
 
 ``` rust
