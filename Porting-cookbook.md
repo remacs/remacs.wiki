@@ -51,6 +51,12 @@ may define Rust functions with the same name as their C predecessors.
 We use [rust-bindgen](https://github.com/rust-lang-nursery/rust-bindgen) to automatically generate bindings. This will result in longer compile times, but also in less time to port C code to rust.
 Since creating those bindings manually also was the source of several bugs, bindgen is a major improvement.
 
+## Misc
+
+[Automatically closing issues.](https://help.github.com/articles/closing-issues-using-keywords/)
+
+You can review and approve PRs, but let the author do the merge.
+
 # Lisp Functions
 
 The first thing to look at is the C implementation for the `atan` function. It takes an optional second argument, which makes it interesting. The complicated mathematical bits, on the other hand, are handled by the standard library. This allows us to focus on the porting process without getting distracted by the math.
