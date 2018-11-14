@@ -108,12 +108,6 @@ DEFUN ("numberp", Fnumberp, Snumberp, 1, 1, 0,
        doc: /* Return t if OBJECT is a number (floating point or integer).  */
        attributes: const)
   (Lisp_Object object)
-{
-  if (NUMBERP (object))
-    return Qt;
-  else
-    return Qnil;
-}
 ```
 
 The `DEFUN` macro, in addition to defining a function `Fnumberp`, also
@@ -124,25 +118,18 @@ In Rust, we define a `numberp` function that does the actual work then use
 an attribute (implemented as a procedural macro) named `lisp_fn` that
 handles these definitions for us:
 
-``` rust
-// This is the function that gets called when
-// we call numberp in elisp.
-//
-// `lisp_fn` defines a wrapper function that calls numberp with
-// LispObject values. It also declares a struct that we can pass to
-// defsubr so the elisp interpreter knows about this function.
-
-/// Return t if OBJECT is a number (floating point or integer).
-#[lisp_fn]
-pub fn numberp(object: LispObject) -> bool {
-    object.is_number()
-}
-```
-
 The elisp name of the function is derived from the Rust name, with
-underscores replaced by hyphens.  If that is not possible (like for
-the function `+`), you can give an elisp name as an argument to
-`lisp_fn`, like `#[lisp_fn(name = "+")]`.
+underscores replaced by hyphens. However it's also possible to give an elisp name 
+as an argument like `#[lisp_fn(name = "default-value")]` in the example above.
+
+Sometimes there are functions with the same name in lisp and C. In this case we
+have to define the name for C with `c_name = "default_value"`. The Rust function
+name is `default_value_lisp`.
+
+``` rust
+#[lisp_fn(c_name = "default_value", name = "default-value")]
+pub fn default_value_lisp(symbol: LispSymbolRef) -> LispObject {
+```
 
 ## Minimum and maximum args
 
