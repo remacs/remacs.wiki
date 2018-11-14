@@ -16,8 +16,13 @@
     - [Float](#float)
 - [Additional remacs types](#additional-remacs-types)
     - [ExternalPtr](#externalptr)
-    - [LispBufferOrName](#lispbufferorname)
-    - [LispBufferOrCurrent](#lispbufferorcurrent)
+    - [LispBuffer](#lispbuffer)
+        - [LispBufferOrName](#lispbufferorname)
+        - [LispBufferOrCurrent](#lispbufferorcurrent)
+    - [LispWindow](#lispwindow)
+        - [LispWindowOrSelected](#lispwindoworselected)
+        - [LispWindowLiveOrSelected](#lispwindowliveorselected)
+        - [LispWindowValidOrSelected](#lispwindowvalidorselected)
 
 <!-- markdown-toc end -->
 
@@ -417,7 +422,9 @@ impl<T> PartialEq for ExternalPtr<T> {
 }
 ```
 
-## LispBufferOrName
+## LispBuffer
+
+### LispBufferOrName
 
 ``` rust
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -448,7 +455,7 @@ pub fn get_buffer(buffer_or_name: LispBufferOrName) -> Option<LispBufferRef> {
 }
 ```
 
-## LispBufferOrCurrent
+### LispBufferOrCurrent
 
 
 ``` rust
@@ -475,4 +482,25 @@ pub fn buffer_file_name(buffer: LispBufferOrCurrent) -> LispObject {
 
     buf.filename_
 }
+```
+
+## LispWindow
+
+### LispWindowOrSelected
+
+``` rust
+pub struct LispWindowOrSelected(LispObject);
+```
+
+### LispWindowLiveOrSelected
+
+``` rust
+pub struct LispWindowLiveOrSelected(LispWindowRef);
+```
+
+### LispWindowValidOrSelected
+
+
+``` rust
+pub struct LispWindowValidOrSelected(LispWindowRef);
 ```
