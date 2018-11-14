@@ -4,6 +4,7 @@
 - [Intro](#intro)
     - [Naming conventions](#naming-conventions)
     - [Bindgen](#bindgen)
+    - [Misc](#misc)
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
     - [Minimum and maximum args](#minimum-and-maximum-args)
@@ -11,12 +12,14 @@
     - [Intspec](#intspec)
     - [Unevalled](#unevalled)
     - [Return Types](#return-types)
+        - [bool](#bool)
+        - [Numbers](#numbers)
+        - [Option](#option)
 - [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
     - [Misc](#misc)
 - [Iterators](#iterators)
-- [Safety](#safety)
 - [Rustfmt](#rustfmt)
 - [Rustdoc builds](#rustdoc-builds)
 - [Tests](#tests)
@@ -194,15 +197,31 @@ DEFUN ("quote", Fquote, Squote, 1, UNEVALLED, 0,
 
 ## Return Types
 
-As seen above, `lisp_fn` can cast return values to `LispObject`s.
+As seen above, `lisp_fn` can cast return types to `LispObject`s.
 
-
+### bool
 
 A rust `bool` will result in either `Qt` or `Qnil`.
 
 ``` rust
 pub fn numberp(object: LispObject) -> bool {
 ```
+
+### Numbers
+
+``` rust
+pub fn string_bytes(string: LispStringRef) -> EmacsInt {
+```
+
+``` rust
+pub fn float_time(time: LispObject) -> EmacsDouble {
+```
+
+``` rust
+pub fn frame_text_height(frame: LispObject) -> i32 {
+```
+
+### Option
 
 The macro also supports `Option` types.
 In the following example, the method `as_buffer` returns a `Option<LispBufferRef>`.
@@ -222,7 +241,6 @@ pub fn as_buffer_or_error(self) -> LispBufferRef {
         .unwrap_or_else(|| wrong_type!(Qbufferp, self))
 }
 ```
-
 
 # Lisp Variables
 
