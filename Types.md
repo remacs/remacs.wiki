@@ -28,10 +28,8 @@
 
 # LispObject and Lisp_Object
 
-`Lisp_Objects` is an integer aka `EMACS_INT` in C and `EmacsInt` in rust.
+`Lisp_Object` (`LispObject` in Rust) is an integer aka `EMACS_INT` (`EmacsInt` in Rust).
 It is also used as a pointer and bitmasking is used to add extra data to the Lisp_Object. 
-
-`LispObject` is a Rust construct that provides methods to help interact with one.
 
 # EmacsInt and EMACS_INT
 
