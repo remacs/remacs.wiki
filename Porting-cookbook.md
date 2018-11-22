@@ -411,6 +411,9 @@ with the Rust nightly in `rust-toolchain`.  To do that, install
 $ rustup component add rustfmt-preview
 ```
 
+Currently it's necessary to run the rustup command again after we updated
+the project's toolchain.
+
 Make sure you uninstall the crate version of `rustfmt` first; The new
 component will install its own set of binaries.
 
