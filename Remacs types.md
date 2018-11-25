@@ -1,7 +1,7 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
-- [ExternalPtr](#externalptr)
+- [Intro](#intro)
 - [LispBuffer](#lispbuffer)
     - [LispBufferOrName](#lispbufferorname)
     - [LispBufferOrCurrent](#lispbufferorcurrent)
@@ -9,18 +9,22 @@
     - [LispWindowOrSelected](#lispwindoworselected)
     - [LispWindowLiveOrSelected](#lispwindowliveorselected)
     - [LispWindowValidOrSelected](#lispwindowvalidorselected)
+- [Lisp_Frame](#lispframe)
+    - [LispFrameOrSelected](#lispframeorselected)
 
 <!-- markdown-toc end -->
 
-# ExternalPtr
+# Intro
+
+The struct `ExternalPtr<T>` allows a more flexible usage of various lisp types.
 
 ``` rust
+#[repr(transparent)]
+#[derive(Debug)]
 pub struct ExternalPtr<T>(*mut T);
 ```
 
-``` rust
-pub type LispBufferRef = ExternalPtr<Lisp_Buffer>;
-```
+This allows us to add methods to multiple Emacs types. For example, we implemented `PartialEq`.
 
 ``` rust
 impl<T> PartialEq for ExternalPtr<T> {
@@ -30,9 +34,22 @@ impl<T> PartialEq for ExternalPtr<T> {
 }
 ```
 
+We have introduced aliases for the resulting types that follow Rust naming conventions and are consisting
+of the original type name + "Ref".
+In case of `Lisp_Buffer` the name of the type is `LispBufferRef`.
+
+``` rust
+pub type LispBufferRef = ExternalPtr<Lisp_Buffer>;
+```
+
+There are also additional types for some of those types in order to reduce boilerplate code.
+
 # LispBuffer
 
 ## LispBufferOrName
+
+Since buffers in elisp are often accessed by name, the type `LispBufferOrName` is either a buffer's name
+or the buffer itself.
 
 ``` rust
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -41,6 +58,8 @@ pub enum LispBufferOrName {
     Name(LispObject),
 }
 ```
+
+Before we introduced this type, the function `get_buffer` looked like this:
 
 ``` rust
 #[lisp_fn]
@@ -56,6 +75,8 @@ pub fn get_buffer(buffer_or_name: LispObject) -> LispObject {
 }
 ```
 
+Now the lisp function takes a `LispBufferOrName` which can be casted to `Option<LispBufferRef>` by the method `into()`.
+
 ``` rust
 #[lisp_fn]
 pub fn get_buffer(buffer_or_name: LispBufferOrName) -> Option<LispBufferRef> {
@@ -65,10 +86,13 @@ pub fn get_buffer(buffer_or_name: LispBufferOrName) -> Option<LispBufferRef> {
 
 ## LispBufferOrCurrent
 
+In many lisp functions a `LispObject` can either be a `Lisp_Buffer` or `Qnil`. The type `LispBufferOrCurrent` takes care of this case.
 
 ``` rust
 pub struct LispBufferOrCurrent(LispBufferRef);
 ```
+
+This check can be seen in the former version of the function `buffer_file_name`. When the argument is `Qnil`, the buffer will be the current buffer. Otherwise the argument's type will be checked with `as_buffer_or_error()`.
 
 ``` rust
 #[lisp_fn(min = "0")]
@@ -83,6 +107,8 @@ pub fn buffer_file_name(buffer: LispObject) -> LispObject {
 }
 ```
 
+The updated function looks like this:
+
 ``` rust
 #[lisp_fn(min = "0")]
 pub fn buffer_file_name(buffer: LispBufferOrCurrent) -> LispObject {
@@ -93,6 +119,7 @@ pub fn buffer_file_name(buffer: LispBufferOrCurrent) -> LispObject {
 ```
 
 # LispWindow
+
 ## LispWindowOrSelected
 
 ``` rust
@@ -110,4 +137,16 @@ pub struct LispWindowLiveOrSelected(LispWindowRef);
 
 ``` rust
 pub struct LispWindowValidOrSelected(LispWindowRef);
+```
+
+# Lisp_Frame
+
+## LispFrameOrSelected
+
+``` rust
+#[derive(Clone, Copy)]
+pub enum LispFrameOrSelected {
+    Frame(LispFrameRef),
+    Selected,
+}
 ```
