@@ -54,6 +54,18 @@ may define Rust functions with the same name as their C predecessors.
 We use [rust-bindgen](https://github.com/rust-lang-nursery/rust-bindgen) to automatically generate bindings. This will result in longer compile times, but also in less time to port C code to rust.
 Since creating those bindings manually also was the source of several bugs, bindgen is a major improvement.
 
+When you need to pass a function as argument to a C function like
+
+``` c
+Lisp_Object internal_catch (Lisp_Object tag, Lisp_Object (*func) (Lisp_Object), Lisp_Object arg)
+```
+
+you have to use `Some(func)`.
+
+``` rust
+unsafe { internal_catch(val, Some(Fprogn), body) }
+```
+
 ## Misc
 
 [Automatically closing issues.](https://help.github.com/articles/closing-issues-using-keywords/)
