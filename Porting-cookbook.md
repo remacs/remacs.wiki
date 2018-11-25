@@ -4,6 +4,7 @@
 - [Intro](#intro)
     - [Naming conventions](#naming-conventions)
     - [Bindgen](#bindgen)
+        - [Function as argument](#function-as-argument)
     - [Misc](#misc)
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
@@ -54,6 +55,11 @@ may define Rust functions with the same name as their C predecessors.
 We use [rust-bindgen](https://github.com/rust-lang-nursery/rust-bindgen) to automatically generate bindings. This will result in longer compile times, but also in less time to port C code to rust.
 Since creating those bindings manually also was the source of several bugs, bindgen is a major improvement.
 
+Unfortunately bindgen sometimes doesn't recognize when there are new bindings in the C code base(for example when you remove the function attribute static).
+In this case you have to clear the existing bindings with `cargo clean`.
+
+### Function as argument
+
 When you need to pass a function as argument to a C function like
 
 ``` c
@@ -71,6 +77,8 @@ unsafe { internal_catch(val, Some(Fprogn), body) }
 [Automatically closing issues.](https://help.github.com/articles/closing-issues-using-keywords/)
 
 You can review and approve PRs, but let the author do the merge.
+
+When you have a build error that you can't explain, it sometimes helps to use `make clean`. Don't forget that you also have to recompile all elisp files after you used this command.
 
 # Lisp Functions
 
