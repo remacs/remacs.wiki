@@ -28,7 +28,7 @@ This allows us to add methods to multiple Emacs types. For example, we implement
 
 ``` rust
 impl<T> PartialEq for ExternalPtr<T> {
-    fn eq(&self, other: &ExternalPtr<T>) -> bool {
+    fn eq(&self, other: &Self) -> bool {
         self.as_ptr() == other.as_ptr()
     }
 }
