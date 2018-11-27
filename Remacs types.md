@@ -24,7 +24,7 @@ The struct `ExternalPtr<T>` allows a more flexible usage of various lisp types.
 pub struct ExternalPtr<T>(*mut T);
 ```
 
-This allows us to add methods to multiple Emacs types. For example, we implemented `PartialEq`.
+This way we can add methods to multiple Emacs types. For example, we implemented `PartialEq`.
 
 ``` rust
 impl<T> PartialEq for ExternalPtr<T> {
@@ -139,7 +139,7 @@ pub struct LispWindowLiveOrSelected(LispWindowRef);
 pub struct LispWindowValidOrSelected(LispWindowRef);
 ```
 
-# Lisp_Frame
+# LispFrame
 
 ## LispFrameOrSelected
 
@@ -150,3 +150,10 @@ pub enum LispFrameOrSelected {
     Selected,
 }
 ```
+
+# LispMisc
+
+``` rust
+pub type LispMiscRef = ExternalPtr<Lisp_Misc_Any>;
+```
+
