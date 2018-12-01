@@ -3,8 +3,8 @@
 import os
 import subprocess
 
-EMACS_DIR = "../emacs"
-REMACS_DIR = "../remacs"
+EMACS_DIR = os.environ.get('EMACS_DIR') or "../emacs"
+REMACS_DIR = os.environ.get('REMACS_DIR') or "../remacs"
 
 data = {
     'emacs': {
