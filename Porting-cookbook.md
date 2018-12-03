@@ -16,7 +16,8 @@
         - [bool](#bool)
         - [Numbers](#numbers)
         - [Option](#option)
-    - [defsubr] (#defsubr)
+    - [defsubr](#defsubr)
+    - [DEFSYM](#DEFSYM)
 - [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
@@ -267,6 +268,11 @@ pub fn as_buffer_or_error(self) -> LispBufferRef {
 At the end of the C file where the `DEFUN` is defined there is a called `syms_of...`. In this file
 the C code calls `defsubr` to setup the link between the C code and the Lisp engine. When porting a `DEFUN` from C, the `defsubr` call needs to be removed as well. For instance, if `syntax-table-p` is being ported then find the line like `defsubr (&Ssyntax_table_p);` and remove it. The all Rust functions declared with `lisp_fn` have a `defsubr` line generated for them by the build so there is nothing to do on the Rust side.
 
+## DEFSYM
+
+In C, the `DEFSYM` macro is used to create an entry in the Lisp symbol table. These are analogous to global variables in the C/Rust code. Like `defsubr` you will most often see these in the `syms_of...` functions.
+When porting `DEFUN`s check to see if there is a matching `DEFSYM` as well. If there is remove it from the C and below the ported Rust code add a line like this: `def_lisp_sym!(Qsyntax_table_p, "syntax-table-p");
+ 
 # Lisp Variables
 
 You may also be aware that the C code must quickly and frequently access the current value of a large number of Lisp variables. To make this possible, the C code stores these values in global variables. Yes, lots of global variables. In fact, these aren't just file globals accessible to only one translation unit, these are static variables that are accessible across the whole program. We've started porting these to Rust now as well.
