@@ -16,6 +16,7 @@
         - [bool](#bool)
         - [Numbers](#numbers)
         - [Option](#option)
+    - [defsubr] (#defsubr)
 - [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
@@ -261,6 +262,10 @@ pub fn as_buffer_or_error(self) -> LispBufferRef {
         .unwrap_or_else(|| wrong_type!(Qbufferp, self))
 }
 ```
+## defsubr
+
+At the end of the C file where the `DEFUN` is defined there is a called `syms_of...`. In this file
+the C code calls `defsubr` to setup the link between the C code and the Lisp engine. When porting a `DEFUN` from C, the `defsubr` call needs to be removed as well. For instance, if `syntax-table-p` is being ported then find the line like `defsubr (&Ssyntax_table_p);` and remove it. The all Rust functions declared with `lisp_fn` have a `defsubr` line generated for them by the build so there is nothing to do on the Rust side.
 
 # Lisp Variables
 
@@ -527,4 +532,30 @@ fn test_lisp_float_size() {
     assert!(mem::size_of::<Lisp_Float>() == max(double_size, ptr_size));
 }
 ```
+### Porting examples
 
+## Simple case
+
+```
+DEFUN ("syntax-table-p", Fsyntax_table_p, Ssyntax_table_p, 1, 1, 0,
+       doc: /* Return t if OBJECT is a syntax table.
+Currently, any char-table counts as a syntax table.  */)
+  (Lisp_Object object)
+{
+  if (CHAR_TABLE_P (object)
+      && EQ (XCHAR_TABLE (object)->purpose, Qsyntax_table))
+    return Qt;
+  return Qnil;
+}
+```
+
+```
+/// Return t if OBJECT is a syntax table.
+/// Currently, any char-table counts as a syntax table.
+#[lisp_fn]
+pub fn syntax_table_p(object: LispObject) -> bool {
+    object
+        .as_char_table()
+        .map_or(false, |v| v.purpose == Qsyntax_table)
+}
+```
