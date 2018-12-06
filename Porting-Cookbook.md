@@ -271,7 +271,7 @@ the C code calls `defsubr` to setup the link between the C code and the Lisp eng
 ## DEFSYM
 
 In C, the `DEFSYM` macro is used to create an entry in the Lisp symbol table. These are analogous to global variables in the C/Rust code. Like `defsubr` you will most often see these in the `syms_of...` functions.
-When porting `DEFUN`s check to see if there is a matching `DEFSYM` as well. If there is remove it from the C and below the ported Rust code add a line like this: `def_lisp_sym!(Qsyntax_table_p, "syntax-table-p");
+When porting `DEFUN`s check to see if there is a matching `DEFSYM` as well. If there is remove it from the C and below the ported Rust code add a line like this: `def_lisp_sym!(Qsyntax_table_p, "syntax-table-p");`.
  
 # Lisp Variables
 
