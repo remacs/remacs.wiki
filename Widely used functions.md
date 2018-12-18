@@ -19,15 +19,3 @@ This file contains frequently used C functions and macros and their counterparts
 `WINDOW_LEAF_P(window)` -> `window.is_live()`
 
 `WINDOW_VALID_P(window)` -> `window.is_valid()`
-
-`decode_any_window(window)` -> `window_or_selected(window)`
-
-`decode_live_window(window)` -> `window_live_or_selected(window)`
-
-`decode_valid_window(window)` -> `window_valid_or_selected(window)`
-
-# Frames
-
-`decode_any_frame(frame)` -> `frame_or_selected(frame)`
-
-`decode_live_frame(frame)` -> `frame_live_or_selected(frame)`
