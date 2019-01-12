@@ -236,6 +236,10 @@ pub fn string_bytes(string: LispStringRef) -> EmacsInt {
 ```
 
 ``` rust
+pub fn move_to_column(column: EmacsUint, force: LispObject) -> EmacsUint {
+```
+
+``` rust
 pub fn float_time(time: LispObject) -> EmacsDouble {
 ```
 
