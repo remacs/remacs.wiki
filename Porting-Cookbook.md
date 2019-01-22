@@ -184,6 +184,8 @@ In Rust:
 
 ## Many
 
+Some functions don't have an upper limit to the number of arguments. In C, this is denoted with `MANY`. In rust, the `#[lisp_fn]` macro handles this automatically if the function has one `&mut [LispObject]` argument.
+
 ``` c
 DEFUN ("append", Fappend, Sappend, 0, MANY, 0,
   (ptrdiff_t nargs, Lisp_Object *args)
