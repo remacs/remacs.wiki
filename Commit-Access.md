@@ -7,5 +7,5 @@ This enables you to accept other people's pull requests.
 You can see a list of all PR authors that aren't collaborators with this shell command:
 
 ```
-curl 'https://api.github.com/repos/Wilfred/remacs/pulls?sort=created' | jq -r '.[] | select(.author_association != "COLLABORATOR") | .user.login' | sort | uniq -c
+curl 'https://api.github.com/repos/remacs/remacs/pulls?sort=created' | jq -r '.[] | select(.author_association != "COLLABORATOR") | .user.login' | sort | uniq -c
 ```
