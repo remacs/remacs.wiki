@@ -5,6 +5,7 @@
     - [Naming conventions](#naming-conventions)
     - [Bindgen](#bindgen)
         - [Function as argument](#function-as-argument)
+    - [Docstrings and comments](#docstrings-and-comments)
     - [Misc](#misc)
 - [Lisp Functions](#lisp-functions)
     - [Names](#names)
@@ -73,6 +74,11 @@ you have to use `Some(func)`.
 ``` rust
 unsafe { internal_catch(val, Some(Fprogn), body) }
 ```
+
+## Docstrings and comments
+
+Usually we just copy the original docstrings and comments. But if you see any potential improvements
+you can change the existing docs([Related discussion](https://github.com/remacs/remacs/issues/262)).
 
 ## Misc
 
