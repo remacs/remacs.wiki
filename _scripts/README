@@ -1,1 +1,22 @@
 Run generate_porting_data.py to create csv files. Then run defuns.R to create charts.
+
+in emacs
+
+bring repo up to date
+git remote update -p
+
+in remacs
+
+bring repo up to date
+git merge-base master gnu/master
+git clean -fxd
+
+in emacs
+
+check out the merge-base
+
+in remacs.wiki
+
+guix environment --ad-hoc python python-matplotlib python-pandas python-dateutil -- _scripts/generate_burndown.py
+guix environment --ad-hoc python -- _scripts/generate_porting_data.py
+guix environment --ad-hoc r -- _scripts/defuns.R
