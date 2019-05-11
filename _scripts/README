@@ -17,6 +17,8 @@ check out the merge-base
 
 in remacs.wiki
 
+rm burndown.csv
+cargo install --force tokei --features json
 guix environment --ad-hoc python python-matplotlib python-pandas python-dateutil -- _scripts/generate_burndown.py
 guix environment --ad-hoc python -- _scripts/generate_porting_data.py
 guix environment --ad-hoc r -- _scripts/defuns.R
