@@ -2,7 +2,9 @@
 **Table of Contents**
 
 - [LispObject and Lisp_Object](#LispObject-and-Lisp_Object)
-- [EmacsInt and EMACS_INT](#EmacsInt-and-EMACS_INT)
+- [Numbers](#numbers)
+    - [EmacsInt and EMACS_INT](#emacsint-and-emacsint)
+    - [char and i8/u8](#char-and-i8u8)
 - [ENUM_BF and bool_bf](#enum_bf-and-bool_bf)
 - [Lisp_Type](#lisp_type)
     - [Symbols](#symbols)
@@ -30,6 +32,10 @@ There are two types of Integers in Emacs Lisp -- Fixnums and Natnums. A fixnum
 is equivalent to a i64/i32 in Rust and a natnum is u64/u32. In general, use a fixnum
 unless there is a reason to use a natnum. A fixnum is represented by a `EmacsInt` and
 natnum by a `EmacsUint`.
+
+## char and i8/u8
+
+Emacs uses the C `char` type to represent single byte values. Since `char` is unsigned by default on ARM platforms and signed on x86 and others, it's important to use the `libc::c_char` when writing functions that interoperate with the `char` type.
 
 # ENUM_BF and bool_bf
 
