@@ -511,6 +511,8 @@ only run the tests in that directory.
 
 ### Elisp
 
+For `elisp` testing, `remacs` uses [ert](https://www.gnu.org/software/emacs/manual/html_node/ert/index.html).
+
 Add new tests to `test/rust_src/src/<filename>-tests.el`. There are good examples in the directory to follow.
 In general, there should be at least one test function for each Rust function. This function should be a 'smoke' test. Does the Rust call succeed for common values? Does it fail for common values? More complex tests or tests that involve several lisp functions should be defined in a function named after what the test is trying to validate.
 
@@ -554,7 +556,7 @@ fn test_lisp_float_size() {
 
 ## Simple case
 
-```
+```c
 DEFUN ("syntax-table-p", Fsyntax_table_p, Ssyntax_table_p, 1, 1, 0,
        doc: /* Return t if OBJECT is a syntax table.
 Currently, any char-table counts as a syntax table.  */)
@@ -567,7 +569,7 @@ Currently, any char-table counts as a syntax table.  */)
 }
 ```
 
-```
+```rust
 /// Return t if OBJECT is a syntax table.
 /// Currently, any char-table counts as a syntax table.
 #[lisp_fn]
@@ -577,3 +579,9 @@ pub fn syntax_table_p(object: LispObject) -> bool {
         .map_or(false, |v| v.purpose == Qsyntax_table)
 }
 ```
+
+### Some useful Emacs terminology
+- impure/pure cons-cells: A cons-cell is pure if it is read only(its value
+  cannot be changed). A cons-cell is impure if it can be changed. You may often
+  times see checks in both the `C` and `rust` code which check if a cons-cell is
+  pure/impure. 
