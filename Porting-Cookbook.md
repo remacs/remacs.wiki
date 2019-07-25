@@ -374,11 +374,11 @@ the object nil...). On the other hand, macros which start with the letter `X`
 are used to extract/convert one object into another(`XCAR`, `XCDR`...). 
 
 Here is a rough map of some `C` macros and their `rust` equivalients within this project:
-    * `CONSP(obj)` <-> `obj.is_cons()`
-    * `listN(obj1, obj2, ...)` <-> `list!(obj1, obj2,...)` Here `N` is a number(`list1`, `list2`,...)
-    * `XCONS(obj)` <-> `obj.as_cons()`
-    * `XCDR(obj)` <-> `obj.cdr()`
-    * `XCAR(obj)` <-> `obj.car()`
+    - `CONSP(obj)` <-> `obj.is_cons()`
+    - `listN(obj1, obj2, ...)` <-> `list!(obj1, obj2,...)` Here `N` is a number(`list1`, `list2`,...)
+    - `XCONS(obj)` <-> `obj.as_cons()`
+    - `XCDR(obj)` <-> `obj.cdr()`
+    - `XCAR(obj)` <-> `obj.car()`
 
 ## Misc
 
