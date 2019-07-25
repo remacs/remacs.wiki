@@ -18,11 +18,12 @@
         - [Numbers](#numbers)
         - [Option](#option)
     - [defsubr](#defsubr)
-    - [DEFSYM](#DEFSYM)
+    - [DEFSYM](#defsym)
 - [Lisp Variables](#lisp-variables)
 - [Porting tips](#porting-tips)
     - [C Macros](#c-macros)
-    - [Misc](#misc)
+        - [Some C Macros and their equivalents](#some-c-macros-and-their-equivalents)
+    - [Misc](#misc-1)
 - [Iterators](#iterators)
 - [Rustfmt](#rustfmt)
 - [Rustdoc builds](#rustdoc-builds)
@@ -31,6 +32,9 @@
     - [Writing tests](#writing-tests)
         - [Elisp](#elisp)
         - [Rust](#rust)
+        - [Porting examples](#porting-examples)
+    - [Simple case](#simple-case)
+        - [Some useful Emacs terminology](#some-useful-emacs-terminology)
 
 <!-- markdown-toc end -->
 
@@ -104,7 +108,7 @@ and the x-axis.  */)
   (Lisp_Object y, Lisp_Object x)
 {
   double d = extract_float (y);
-f (NILP (x))
+if (NILP (x))
     d = atan (d);
   else
     {
@@ -362,6 +366,19 @@ naming conventions for the new function.
 For the checked arithmetic macros (`INT_ADD_WRAPV`,
 `INT_MULTIPLY_WRAPV` and so on), you can simply use `.checked_add`,
 `.checked_mul` from the Rust stdlib.
+
+### Some C Macros and their equivalents
+In general, macros which end with the letter `P`(`CONSP`, `NILP`...) are used to
+test whether or not a certain condition is true(is the object a cons cell, is
+the object nil...). On the other hand, macros which start with the letter `X`
+are used to extract/convert one object into another(`XCAR`, `XCDR`...). 
+
+Here is a rough map of some `C` macros and their `rust` equivalients within this project:
+    * `CONSP(obj)` <-> `obj.is_cons()`
+    * `listN(obj1, obj2, ...)` <-> `list!(obj1, obj2,...)` Here `N` is a number(`list1`, `list2`,...)
+    * `XCONS(obj)` <-> `obj.as_cons()`
+    * `XCDR(obj)` <-> `obj.cdr()`
+    * `XCAR(obj)` <-> `obj.car()`
 
 ## Misc
 
